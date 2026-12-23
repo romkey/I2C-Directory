@@ -82,7 +82,8 @@ jobs:
           build-args: |
             APP_VERSION=${{ steps.version.outputs.app_version }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Fork and Dependabot PRs get a read-only cache token, so a failed export is not fatal.
+          cache-to: type=gha,mode=max,ignore-error=true
 
       - name: Smoke test image
         run: |
