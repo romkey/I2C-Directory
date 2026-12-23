@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Pull requests now build and smoke-test the production Docker image.
+- Every published image also gets a `sha-` tag, for pinning and rollback.
+- README badges, and instructions for self-hosting and moving off Heroku.
+
+### Changed
+- Updated Ruby to 4.0.10, Rails to 8.1.4, Node to 26 LTS, Bundler to 4.1, PostgreSQL
+  (development and CI) to 19, and all gems, npm packages, and GitHub Actions.
+- The development database uses a new volume for PostgreSQL 19. The old
+  PostgreSQL 16 volume is left in place.
+- `docker-compose.production.yml` runs the published GHCR image instead of building
+  on the server, and Sidekiq waits for the web service to be healthy.
+
+### Fixed
+- CI no longer fails just because a newer Brakeman has been released.
+- Setting `PORT` for the production compose file no longer changes the port Puma
+  listens on inside the container.
+
 ## [1.0.0] - 2026-06-11
 
 ### Changed

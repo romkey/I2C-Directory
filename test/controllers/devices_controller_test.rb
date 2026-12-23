@@ -20,6 +20,18 @@ class DevicesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match @suggestion.part_number, @response.body
   end
 
+  test "index paginates and serves the last page when out of range" do
+    31.times { |i| Device.create!(part_number: format("ZZ%03d", i), friendly_name: "Filler", suggestion: false) }
+
+    get devices_url
+    assert_select "nav ul.pagination"
+    assert_no_match "ZZ030", @response.body
+
+    get devices_url(page: 999)
+    assert_response :success
+    assert_match "ZZ030", @response.body
+  end
+
   test "index supports searching by part number" do
     get devices_url(q: "BME")
     assert_response :success

@@ -1,12 +1,19 @@
 # I2C Device Directory
 
+[![CI](https://github.com/romkey/I2C-Directory/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/romkey/I2C-Directory/actions/workflows/ci.yml?query=branch%3Amaster)
+[![Docker build](https://github.com/romkey/I2C-Directory/actions/workflows/docker.yml/badge.svg?branch=master)](https://github.com/romkey/I2C-Directory/actions/workflows/docker.yml?query=branch%3Amaster)
+[![Lint](https://github.com/romkey/I2C-Directory/actions/workflows/lint.yml/badge.svg?branch=master)](https://github.com/romkey/I2C-Directory/actions/workflows/lint.yml?query=branch%3Amaster)
+![Ruby 4.0](https://img.shields.io/badge/Ruby-4.0-blue)
+![Rails 8.1](https://img.shields.io/badge/Rails-8.1-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 The Internet I2C Device Directory ([i2cdevices.org](https://i2cdevices.org)) — a
 searchable catalog of I2C/TwoWire devices and their bus addresses.
 
 ## Stack
 
-- **Ruby** 4.0.5, **Rails** 8.1
-- **PostgreSQL** 16, **Redis** 8
+- **Ruby** 4.0.10, **Rails** 8.1
+- **PostgreSQL** 19, **Redis** 8
 - **Sidekiq** 8 for background jobs (datasheet/driver suggestion scanners, mail)
 - **Propshaft** asset pipeline with **cssbundling-rails** (Bootstrap 5.3 via Sass),
   **importmap-rails**, **Turbo** and **Stimulus**
@@ -60,21 +67,66 @@ docker build --target production -t i2c-directory:latest \
   --build-arg APP_VERSION="$(cat VERSION)" .
 ```
 
-`docker-compose.production.yml` runs `web`, `sidekiq`, and `redis`, expecting an
-external PostgreSQL via `DATABASE_URL`. Required environment variables:
+CI publishes the same image to `ghcr.io/romkey/i2c-directory`, so the server never
+needs to build it.
 
-- `DATABASE_URL` — PostgreSQL connection URL
-- `SECRET_KEY_BASE` — Rails secret
-- `REDIS_URL` — Redis connection (defaults to the bundled `redis` service)
+## Running on your own server
+
+The server needs Docker, a PostgreSQL database, a TLS-terminating reverse proxy,
+and two files: `docker-compose.production.yml` and a `.env` next to it.
+The compose file runs `web`, `sidekiq`, and `redis`.
+
+```bash
+# .env
+DATABASE_URL=postgres://user:password@host.docker.internal:5432/i2capp_production
+SECRET_KEY_BASE=   # generate with: openssl rand -hex 64
+PORT=3000          # host port the reverse proxy forwards to
+IMAGE_TAG=latest   # or a version / sha-xxxxxxx tag to pin or roll back
+```
+
+`host.docker.internal` reaches a PostgreSQL running on the Docker host itself. See
+`.env.example` for the optional mail (Mailgun) and Google Custom Search settings.
+
+```bash
+docker compose -f docker-compose.production.yml pull
+docker compose -f docker-compose.production.yml up -d
+```
+
+Run the same two commands to deploy an update. `web` runs `db:prepare` on start, so
+migrations are applied automatically.
+
+If the GHCR package is private, first run `docker login ghcr.io` on the server with
+a token that has the `read:packages` scope.
+
+The proxy must forward the original `Host` header: the app only answers to
+`i2cdevices.org` and its subdomains, and assumes TLS is handled in front of it.
+`/up` is a health check that works with any host name.
+
+### Moving the data from Heroku
+
+Restore the database before starting the app for the first time:
+
+```bash
+heroku maintenance:on --app <app>
+heroku pg:backups:capture --app <app>
+heroku pg:backups:download --app <app>   # writes latest.dump
+pg_restore --no-owner --no-acl -d "<new database URL>" latest.dump
+```
+
+Copy the mail and search API settings from `heroku config`. If mail uses Heroku's
+Mailgun add-on, set up a Mailgun account of your own first, because the add-on's
+credentials go away with the Heroku app.
 
 ## Continuous integration
 
 GitHub Actions provides three workflows:
 
-- `ci.yml` — Brakeman, bundler-audit, and the test suite (Postgres 16 + Redis 8)
+- `ci.yml` — Brakeman, bundler-audit, and the test suite (Postgres 19 + Redis 8)
 - `lint.yml` — RuboCop
-- `docker.yml` — builds and pushes the production image to GHCR, tagging
-  `latest` on `main`, `staging` on `staging`, and semver tags on `v*` tags
+- `docker.yml` — builds the production image, boots it against Postgres and Redis
+  as a smoke test, then pushes it to GHCR. Tags: `latest` on `master`/`main`,
+  `staging` on `staging`, version tags on `v*`, and `sha-xxxxxxx` for every build.
+  Pull requests are built and tested but not pushed.
 
 ## Deployment & versioning
 

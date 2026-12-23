@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "rails", "~> 8.1.3"
+gem "rails", "~> 8.1.4"
 
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
@@ -29,7 +29,7 @@ gem "nokogiri"
 gem "devise", "~> 5.0", ">= 5.0.4"
 
 # Pagination [https://github.com/ddnexus/pagy]
-gem "pagy", "~> 9.3"
+gem "pagy", "~> 43.8"
 
 # Background jobs [https://github.com/sidekiq/sidekiq]
 gem "sidekiq", "~> 8.0"

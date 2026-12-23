@@ -28,13 +28,14 @@ x-app: &app
 services:
   postgresql:
     container_name: i2c-directory-dev-postgresql
-    image: postgres:16
+    image: postgres:19
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
       - "5432:5432"
     volumes:
-      - postgresql_data:/var/lib/postgresql/data
+      # Postgres 18+ images store data in a versioned directory under this path.
+      - postgresql19_data:/var/lib/postgresql
     networks:
       - i2c-directory-dev
     healthcheck:
@@ -76,6 +77,6 @@ networks:
     name: i2c-directory-dev
 
 volumes:
-  postgresql_data:
+  postgresql19_data:
   node_modules:
   bundle:

@@ -23,7 +23,7 @@ class DevicesController < ApplicationController
 
     respond_to do |format|
       format.html {
-        @pagy, @devices = pagy(@devices)
+        @pagy, @devices = paginate(@devices)
         render :index
       }
 
@@ -158,6 +158,13 @@ class DevicesController < ApplicationController
   end
 
   private
+
+  # Serve the last page when the requested one is out of range.
+  def paginate(scope)
+    pagy(scope, raise_range_error: true)
+  rescue Pagy::RangeError => e
+    pagy(scope, page: e.pagy.last)
+  end
     # Use callbacks to share common setup or constraints between actions.
     def set_device
       @device = Device.find_by slug: params[:slug]
