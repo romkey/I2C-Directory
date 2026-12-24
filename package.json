@@ -3,13 +3,13 @@
   "private": "true",
   "dependencies": {
     "@popperjs/core": "^2.11.8",
-    "autoprefixer": "^10.5.0",
-    "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1",
+    "autoprefixer": "^10.7.1",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
     "nodemon": "^3.1.14",
-    "postcss": "^8.5.15",
-    "postcss-cli": "^11.0.1",
-    "sass": "^1.100.0"
+    "postcss": "^8.5.35",
+    "postcss-cli": "^12.0.0",
+    "sass": "^1.109.0"
   },
   "scripts": {
     "build:css:compile": "sass ./app/assets/stylesheets/application.bootstrap.scss:./app/assets/builds/application.css --no-source-map --quiet-deps --silence-deprecation=import --load-path=node_modules",

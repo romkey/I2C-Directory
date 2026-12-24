@@ -1,12 +1,7 @@
 name: i2c-directory-production
 
 x-app: &app
-  build:
-    context: .
-    target: production
-    args:
-      APP_VERSION: ${APP_VERSION:-dev}
-  image: i2c-directory:latest
+  image: ${IMAGE:-ghcr.io/romkey/i2c-directory}:${IMAGE_TAG:-latest}
   env_file:
     - path: .env
       required: false
@@ -15,6 +10,10 @@ x-app: &app
     REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     SECRET_KEY_BASE: ${SECRET_KEY_BASE:?SECRET_KEY_BASE is required}
     RAILS_ENV: production
+    # PORT in .env sets the published host port; Puma always listens on 3000.
+    PORT: "3000"
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   depends_on:
     redis:
       condition: service_started
@@ -35,10 +34,22 @@ services:
       PREPARE_DB: "1"
     ports:
       - "${PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
   sidekiq:
     <<: *app
     command: bundle exec sidekiq
+    # web prepares the database, so wait until it is up.
+    depends_on:
+      redis:
+        condition: service_started
+      web:
+        condition: service_healthy
 
   migrate:
     <<: *app

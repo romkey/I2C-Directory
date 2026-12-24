@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version.
-ARG RUBY_VERSION=4.0.5
+ARG RUBY_VERSION=4.0.10
 
 ############################################################
 # Base image with shared runtime dependencies
@@ -22,7 +22,7 @@ ENV BUNDLE_PATH="/usr/local/bundle" \
 ############################################################
 FROM base AS toolchain
 
-ARG NODE_MAJOR=24
+ARG NODE_MAJOR=26
 ARG YARN_VERSION=1.22.22
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config && \
