@@ -6,30 +6,19 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
+First tagged release.
+
 ### Added
-- Pull requests now build and smoke-test the production Docker image.
-- Every published image also gets a `sha-` tag, for pinning and rollback.
+- Production Docker images published to `ghcr.io/romkey/i2c-directory`. Each is
+  smoke-tested before publishing and also gets a `sha-` tag for pinning and rollback.
 - README badges, and instructions for self-hosting and moving off Heroku.
 
 ### Changed
-- Updated Ruby to 4.0.10, Rails to 8.1.4, Node to 26 LTS, Bundler to 4.1, PostgreSQL
-  (development and CI) to 19, and all gems, npm packages, and GitHub Actions.
-- The development database uses a new volume for PostgreSQL 19. The old
-  PostgreSQL 16 volume is left in place.
-- `docker-compose.production.yml` runs the published GHCR image instead of building
-  on the server, and Sidekiq waits for the web service to be healthy.
-
-### Fixed
-- CI no longer fails just because a newer Brakeman has been released.
-- Setting `PORT` for the production compose file no longer changes the port Puma
-  listens on inside the container.
-
-## [1.0.0] - 2026-06-11
-
-### Changed
-- Upgraded Ruby 2.7.5 → 4.0.5 and Rails 5.2 → 8.1.
-- Updated every dependency to current versions: Puma 8, PostgreSQL 16, Redis 8,
-  Sidekiq 8 (with redis-client), Devise 5.0, Nokogiri 1.18+, and more.
+- Upgraded Ruby 2.7.5 → 4.0.10 and Rails 5.2 → 8.1.
+- Updated every dependency to current versions: Puma 8, PostgreSQL 19, Redis 8,
+  Sidekiq 8 (with redis-client), Devise 5.0, Pagy 43, Node 26 LTS, and more.
 - Migrated the asset pipeline from Sprockets to **Propshaft** with
   **cssbundling-rails** (Bootstrap 5.3 compiled via Dart Sass), **importmap-rails**,
   **Turbo**, and **Stimulus**.
@@ -39,8 +28,12 @@ All notable changes to this project are documented here. The format is based on
 - Switched linting to **rubocop-rails-omakase** and added a `.rubocop_todo`-free
   clean baseline.
 - Rebuilt the Docker setup: multi-stage `Dockerfile` (development + production
-  targets, Node 24 via NodeSource), and namespaced compose files for dev, test,
+  targets, Node 26 via NodeSource), and namespaced compose files for dev, test,
   lint, and production.
+- The development database uses a new volume for PostgreSQL 19. An existing
+  PostgreSQL 16 volume is left in place.
+- `docker-compose.production.yml` runs the published GHCR image, and Sidekiq waits
+  for the web service to be healthy.
 - Rewrote the GitHub Actions workflows (CI, lint, docker) for the new toolchain.
 
 ### Replaced
