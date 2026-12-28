@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- Updated gems, including Nokogiri 1.20, Pagy 43.9, csv 3.4, and nio4r 2.8.
+
 ## [1.0.0] - 2026-12-23
 
 First tagged release.
