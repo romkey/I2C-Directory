@@ -9,6 +9,10 @@ All notable changes to this project are documented here. The format is based on
 ### Changed
 - Updated gems, including Nokogiri 1.20, Pagy 43.9, csv 3.4, and nio4r 2.8.
 
+### Security
+- Updated nodemon to 3.1.15 and minimatch to 11.0.31, fixing CVE-2026-118764 and
+  CVE-2026-140006 (development tooling only).
+
 ## [1.0.0] - 2026-12-23
 
 First tagged release.
